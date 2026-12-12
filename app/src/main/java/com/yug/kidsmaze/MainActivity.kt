@@ -16,7 +16,7 @@ class MainActivity : Activity() {
         prefs = Prefs(this)
         sfx = SoundFx(this)
         sfx.enabled = prefs.sound
-        sfx.musicEnabled = prefs.music
+        sfx.track = prefs.musicTrack
         showMenu()
     }
 

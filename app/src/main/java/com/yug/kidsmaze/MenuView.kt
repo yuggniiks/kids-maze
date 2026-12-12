@@ -90,7 +90,7 @@ class MenuView(
         Draw.button(canvas, dragBtn, if (!prefs.useArrows) on else off, "Swipe")
         Draw.button(canvas, arrowBtn, if (prefs.useArrows) on else off, "Arrow buttons")
         Draw.button(canvas, soundBtn, if (prefs.sound) on else off, if (prefs.sound) "Sound ON" else "Sound OFF")
-        Draw.button(canvas, musicBtn, if (prefs.music) on else off, if (prefs.music) "Music ON" else "Music OFF")
+        Draw.button(canvas, musicBtn, if (sfx.track > 0) on else off, sfx.trackLabel())
 
         postInvalidateOnAnimation()
     }
@@ -111,8 +111,8 @@ class MenuView(
                         sfx.play("click")
                     }
                     musicBtn.contains(x, y) -> {
-                        prefs.music = !prefs.music
-                        sfx.musicEnabled = prefs.music
+                        sfx.track = (sfx.track + 1) % (sfx.trackCount + 1)
+                        prefs.musicTrack = sfx.track
                         sfx.play("click")
                     }
                 }

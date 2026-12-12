@@ -40,11 +40,18 @@ class SoundFx(context: Context) {
     var enabled = true
 
     private var music: MediaPlayer? = null
-    var musicEnabled = true
+    private var musicDir: File = context.cacheDir
+
+    /** 0 = music off, 1..[trackCount] = song number. */
+    var track = 0
         set(v) {
+            if (v == field) return
             field = v
-            if (v) resumeMusic() else pauseMusic()
+            loadTrack()
         }
+    val trackCount = Chiptune.songs.size
+
+    fun trackLabel(): String = if (track == 0) "Music OFF" else "Music $track"
 
     init {
         val dir = context.cacheDir
@@ -65,7 +72,8 @@ class SoundFx(context: Context) {
             ),
             0.5f,
         )
-        createMusic(dir)
+        // clear music rendered by older versions so tune changes take effect
+        dir.listFiles()?.filter { it.name.startsWith("music_") }?.forEach { it.delete() }
     }
 
     fun play(name: String, volume: Float = 1f) {
@@ -76,7 +84,7 @@ class SoundFx(context: Context) {
 
     fun resumeMusic() {
         val m = music ?: return
-        if (musicEnabled && !m.isPlaying) m.start()
+        if (track > 0 && !m.isPlaying) m.start()
     }
 
     fun pauseMusic() {
@@ -90,10 +98,14 @@ class SoundFx(context: Context) {
         music = null
     }
 
-    private fun createMusic(dir: File) {
+    private fun loadTrack() {
+        music?.release()
+        music = null
+        if (track == 0) return
         try {
-            val file = File(dir, "music_loop.wav")
-            writeWav(file, Chiptune.render(sampleRate))
+            val song = Chiptune.songs[track - 1]
+            val file = File(musicDir, "music_$track.wav")
+            if (!file.exists()) writeWav(file, Chiptune.render(song, sampleRate))
             music = MediaPlayer().apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
@@ -105,6 +117,7 @@ class SoundFx(context: Context) {
                 isLooping = true
                 setVolume(0.5f, 0.5f)
                 prepare()
+                start()
             }
         } catch (e: Exception) {
             music = null

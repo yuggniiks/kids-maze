@@ -21,7 +21,12 @@ Every maze is randomly generated and always solvable, so there's a new puzzle ev
   - **Swipe**: one swipe anywhere on the screen moves one step in that direction.
   - **Arrow buttons**: big on-screen up / down / left / right buttons. Hold one to keep moving.
 - **Hint button** shows the way to the star for a few seconds.
-- **Retro 8-bit sound effects and background music**, all synthesised in the app (no audio files). Sound and music each have their own ON/OFF toggle, on the menu and in the game.
+- **Retro 8-bit sound effects and background music**, all synthesised in the app (no audio files). Three songs to pick from:
+  1. *Sunny Maze*, an original tune
+  2. *Korobeiniki*, the Russian folk song
+  3. *Minuet in G* (Petzold, from Bach's Notebook for Anna Magdalena)
+
+  The **Music** button (menu and in-game) cycles Music 1 → 2 → 3 → OFF. **Sound** turns the effects on and off.
 - **Celebration** with confetti and a victory jingle when the star is reached, plus a star counter per level on the menu.
 - A trail of dots shows where you've already been.
 

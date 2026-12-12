@@ -298,7 +298,7 @@ class MazeView(
         val on = 0xFF2ECC71.toInt()
         val off = 0xFF3A3F6B.toInt()
         Draw.button(canvas, soundBtn, if (prefs.sound) on else off, if (prefs.sound) "Sound ON" else "Sound OFF")
-        Draw.button(canvas, musicBtn, if (prefs.music) on else off, if (prefs.music) "Music ON" else "Music OFF")
+        Draw.button(canvas, musicBtn, if (sfx.track > 0) on else off, sfx.trackLabel())
         val titleX = (menuBtn.right + soundBtn.left) / 2
         Draw.label(
             canvas, "${level.ordinal + 1}. ${level.title}", titleX, menuBtn.centerY(),
@@ -394,8 +394,8 @@ class MazeView(
                         sfx.play("click")
                     }
                     musicBtn.contains(x, y) -> {
-                        prefs.music = !prefs.music
-                        sfx.musicEnabled = prefs.music
+                        sfx.track = (sfx.track + 1) % (sfx.trackCount + 1)
+                        prefs.musicTrack = sfx.track
                         sfx.play("click")
                     }
                     else -> {
