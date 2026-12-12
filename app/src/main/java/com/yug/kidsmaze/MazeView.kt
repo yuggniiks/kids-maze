@@ -301,8 +301,8 @@ class MazeView(
         Draw.button(canvas, musicBtn, if (prefs.music) on else off, if (prefs.music) "Music ON" else "Music OFF")
         val titleX = (menuBtn.right + soundBtn.left) / 2
         Draw.label(
-            canvas, "Level ${level.ordinal + 1}: ${level.title}", titleX, menuBtn.centerY(),
-            menuBtn.height() * 0.5f, 0xFFFFFFFF.toInt(), soundBtn.left - menuBtn.right - h * 0.04f,
+            canvas, "${level.ordinal + 1}. ${level.title}", titleX, menuBtn.centerY(),
+            menuBtn.height() * 0.6f, 0xFFFFFFFF.toInt(), soundBtn.left - menuBtn.right - h * 0.04f,
         )
 
         // arrow pad
@@ -431,6 +431,15 @@ class MazeView(
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                // Catch very fast flicks that lifted before a move event crossed the threshold.
+                if (e.actionMasked == MotionEvent.ACTION_UP && gesture == Gesture.DRAG && !swipeUsed) {
+                    val dx = x - downX
+                    val dy = y - downY
+                    if (max(abs(dx), abs(dy)) >= swipeMin) {
+                        swipeUsed = true
+                        tryMove(if (abs(dx) >= abs(dy)) (if (dx > 0) Dir.E else Dir.W) else (if (dy > 0) Dir.S else Dir.N), true)
+                    }
+                }
                 gesture = Gesture.NONE
                 heldDir = null
                 repeatHandler.removeCallbacks(repeater)
