@@ -16,6 +16,7 @@ class MainActivity : Activity() {
         prefs = Prefs(this)
         sfx = SoundFx(this)
         sfx.enabled = prefs.sound
+        sfx.musicEnabled = prefs.music
         showMenu()
     }
 
@@ -51,6 +52,16 @@ class MainActivity : Activity() {
             it.hide(WindowInsets.Type.systemBars())
             it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        sfx.resumeMusic()
+    }
+
+    override fun onPause() {
+        sfx.pauseMusic()
+        super.onPause()
     }
 
     override fun onDestroy() {

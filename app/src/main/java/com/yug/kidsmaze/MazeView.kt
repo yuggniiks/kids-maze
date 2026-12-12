@@ -13,7 +13,6 @@ import android.view.View
 import java.util.EnumMap
 import kotlin.math.abs
 import kotlin.math.exp
-import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -54,6 +53,8 @@ class MazeView(
     private val menuBtn = RectF()
     private val newBtn = RectF()
     private val hintBtn = RectF()
+    private val soundBtn = RectF()
+    private val musicBtn = RectF()
     private val arrowRects = EnumMap<Dir, RectF>(Dir::class.java)
     private val panel = RectF()
     private val nextBtn = RectF()
@@ -81,6 +82,10 @@ class MazeView(
     private enum class Gesture { NONE, DRAG, ARROW, BUTTON }
 
     private var gesture = Gesture.NONE
+    private var downX = 0f
+    private var downY = 0f
+    private var swipeUsed = false
+    private val swipeMin = 22f * context.resources.displayMetrics.density
     private var heldDir: Dir? = null
     private var lastDir = Dir.E
     private val repeatHandler = Handler(Looper.getMainLooper())
@@ -133,6 +138,8 @@ class MazeView(
         menuBtn.set(pad, by, pad + bh * 2.8f, by + bh)
         hintBtn.set(w - pad - bh * 2.6f, by, w - pad, by + bh)
         newBtn.set(hintBtn.left - pad * 0.6f - bh * 3.8f, by, hintBtn.left - pad * 0.6f, by + bh)
+        musicBtn.set(newBtn.left - pad * 1.2f - bh * 2.8f, by, newBtn.left - pad * 1.2f, by + bh)
+        soundBtn.set(musicBtn.left - pad * 0.6f - bh * 2.8f, by, musicBtn.left - pad * 0.6f, by + bh)
 
         arrowRects.clear()
         if (useArrows) {
@@ -224,27 +231,6 @@ class MazeView(
         sfx.play("hint")
     }
 
-    /** Walks the player toward the finger, one open cell at a time. */
-    private fun dragTo(x: Float, y: Float) {
-        if (won || cell <= 0f) return
-        val tc = floor((x - mx) / cell).toInt().coerceIn(0, maze.cols - 1)
-        val tr = floor((y - my) / cell).toInt().coerceIn(0, maze.rows - 1)
-        var guard = maze.cols + maze.rows
-        while (guard-- > 0 && !(pc == tc && pr == tr) && !won) {
-            val dc = tc - pc
-            val dr = tr - pr
-            val hz = if (dc > 0) Dir.E else if (dc < 0) Dir.W else null
-            val vt = if (dr > 0) Dir.S else if (dr < 0) Dir.N else null
-            val first = if (abs(dc) >= abs(dr)) hz else vt
-            val second = if (abs(dc) >= abs(dr)) vt else hz
-            when {
-                first != null && maze.canMove(pc, pr, first) -> tryMove(first, false)
-                second != null && maze.canMove(pc, pr, second) -> tryMove(second, false)
-                else -> break
-            }
-        }
-    }
-
     // ------------------------------------------------------------------ drawing
 
     private fun cx(c: Float) = mx + (c + 0.5f) * cell
@@ -309,10 +295,14 @@ class MazeView(
         Draw.button(canvas, menuBtn, 0xFF3A3F6B.toInt(), "< Menu")
         Draw.button(canvas, newBtn, level.color, "New Maze")
         Draw.button(canvas, hintBtn, 0xFFFFD23F.toInt(), "Hint", 0xFF1B1F3B.toInt())
-        val titleX = (menuBtn.right + newBtn.left) / 2
+        val on = 0xFF2ECC71.toInt()
+        val off = 0xFF3A3F6B.toInt()
+        Draw.button(canvas, soundBtn, if (prefs.sound) on else off, if (prefs.sound) "Sound ON" else "Sound OFF")
+        Draw.button(canvas, musicBtn, if (prefs.music) on else off, if (prefs.music) "Music ON" else "Music OFF")
+        val titleX = (menuBtn.right + soundBtn.left) / 2
         Draw.label(
             canvas, "Level ${level.ordinal + 1}: ${level.title}", titleX, menuBtn.centerY(),
-            menuBtn.height() * 0.5f, 0xFFFFFFFF.toInt(), newBtn.left - menuBtn.right - h * 0.04f,
+            menuBtn.height() * 0.5f, 0xFFFFFFFF.toInt(), soundBtn.left - menuBtn.right - h * 0.04f,
         )
 
         // arrow pad
@@ -398,6 +388,16 @@ class MazeView(
                     menuBtn.contains(x, y) -> { sfx.play("click"); onMenu() }
                     newBtn.contains(x, y) -> { sfx.play("click"); newMaze() }
                     hintBtn.contains(x, y) -> showHint()
+                    soundBtn.contains(x, y) -> {
+                        prefs.sound = !prefs.sound
+                        sfx.enabled = prefs.sound
+                        sfx.play("click")
+                    }
+                    musicBtn.contains(x, y) -> {
+                        prefs.music = !prefs.music
+                        sfx.musicEnabled = prefs.music
+                        sfx.play("click")
+                    }
                     else -> {
                         val d = arrowAt(x, y)
                         if (d != null) {
@@ -407,16 +407,28 @@ class MazeView(
                             repeatHandler.postDelayed(repeater, 320)
                         } else if (!useArrows) {
                             gesture = Gesture.DRAG
-                            dragTo(x, y)
+                            downX = x
+                            downY = y
+                            swipeUsed = false
                         } else {
                             gesture = Gesture.NONE
                         }
                     }
                 }
             }
-            MotionEvent.ACTION_MOVE -> if (gesture == Gesture.DRAG) {
-                for (i in 0 until e.historySize) dragTo(e.getHistoricalX(i), e.getHistoricalY(i))
-                dragTo(x, y)
+            // One swipe = one step, in the swipe's main direction.
+            MotionEvent.ACTION_MOVE -> if (gesture == Gesture.DRAG && !swipeUsed) {
+                val dx = x - downX
+                val dy = y - downY
+                if (max(abs(dx), abs(dy)) >= swipeMin) {
+                    swipeUsed = true
+                    val d = if (abs(dx) >= abs(dy)) {
+                        if (dx > 0) Dir.E else Dir.W
+                    } else {
+                        if (dy > 0) Dir.S else Dir.N
+                    }
+                    tryMove(d, true)
+                }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 gesture = Gesture.NONE

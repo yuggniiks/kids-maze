@@ -2,6 +2,7 @@ package com.yug.kidsmaze
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.media.SoundPool
 import java.io.File
 import java.io.FileOutputStream
@@ -38,6 +39,13 @@ class SoundFx(context: Context) {
     private val ids = HashMap<String, Int>()
     var enabled = true
 
+    private var music: MediaPlayer? = null
+    var musicEnabled = true
+        set(v) {
+            field = v
+            if (v) resumeMusic() else pauseMusic()
+        }
+
     init {
         val dir = context.cacheDir
         register(dir, "step", listOf(Note(660f, 0.035f, 760f, 0.25f)), 0.5f)
@@ -57,6 +65,7 @@ class SoundFx(context: Context) {
             ),
             0.5f,
         )
+        createMusic(dir)
     }
 
     fun play(name: String, volume: Float = 1f) {
@@ -65,7 +74,42 @@ class SoundFx(context: Context) {
         pool.play(id, volume, volume, 1, 0, 1f)
     }
 
-    fun release() = pool.release()
+    fun resumeMusic() {
+        val m = music ?: return
+        if (musicEnabled && !m.isPlaying) m.start()
+    }
+
+    fun pauseMusic() {
+        val m = music ?: return
+        if (m.isPlaying) m.pause()
+    }
+
+    fun release() {
+        pool.release()
+        music?.release()
+        music = null
+    }
+
+    private fun createMusic(dir: File) {
+        try {
+            val file = File(dir, "music_loop.wav")
+            writeWav(file, Chiptune.render(sampleRate))
+            music = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_GAME)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                setDataSource(file.path)
+                isLooping = true
+                setVolume(0.5f, 0.5f)
+                prepare()
+            }
+        } catch (e: Exception) {
+            music = null
+        }
+    }
 
     private fun register(dir: File, name: String, notes: List<Note>, gain: Float) {
         val pcm = synth(notes, gain)

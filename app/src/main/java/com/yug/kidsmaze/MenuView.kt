@@ -27,6 +27,7 @@ class MenuView(
     private val dragBtn = RectF()
     private val arrowBtn = RectF()
     private val soundBtn = RectF()
+    private val musicBtn = RectF()
     private var pressed = -1
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -46,7 +47,8 @@ class MenuView(
         val bw = W * 0.2f
         dragBtn.set(W * 0.16f, by, W * 0.16f + bw, by + bh)
         arrowBtn.set(dragBtn.right + gap, by, dragBtn.right + gap + bw, by + bh)
-        soundBtn.set(W - margin - bw * 0.85f, by, W - margin, by + bh)
+        musicBtn.set(W - margin - bw * 0.8f, by, W - margin, by + bh)
+        soundBtn.set(musicBtn.left - gap - bw * 0.8f, by, musicBtn.left - gap, by + bh)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -85,9 +87,10 @@ class MenuView(
         Draw.label(canvas, "Move with:", dragBtn.left - W * 0.075f, dragBtn.centerY(), H * 0.035f, 0xFFFFFFFF.toInt())
         val on = 0xFF2ECC71.toInt()
         val off = 0xFF3A3F6B.toInt()
-        Draw.button(canvas, dragBtn, if (!prefs.useArrows) on else off, "Finger drag")
+        Draw.button(canvas, dragBtn, if (!prefs.useArrows) on else off, "Swipe")
         Draw.button(canvas, arrowBtn, if (prefs.useArrows) on else off, "Arrow buttons")
         Draw.button(canvas, soundBtn, if (prefs.sound) on else off, if (prefs.sound) "Sound ON" else "Sound OFF")
+        Draw.button(canvas, musicBtn, if (prefs.music) on else off, if (prefs.music) "Music ON" else "Music OFF")
 
         postInvalidateOnAnimation()
     }
@@ -105,6 +108,11 @@ class MenuView(
                     soundBtn.contains(x, y) -> {
                         prefs.sound = !prefs.sound
                         sfx.enabled = prefs.sound
+                        sfx.play("click")
+                    }
+                    musicBtn.contains(x, y) -> {
+                        prefs.music = !prefs.music
+                        sfx.musicEnabled = prefs.music
                         sfx.play("click")
                     }
                 }

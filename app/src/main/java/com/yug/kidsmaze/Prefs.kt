@@ -13,6 +13,10 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("sound", true)
         set(v) = sp.edit().putBoolean("sound", v).apply()
 
+    var music: Boolean
+        get() = sp.getBoolean("music", true)
+        set(v) = sp.edit().putBoolean("music", v).apply()
+
     fun solved(level: Level): Int = sp.getInt("solved_${level.name}", 0)
 
     fun addSolved(level: Level) {
