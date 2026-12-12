@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- maze walls -->
+    <path
+        android:strokeColor="#FF3FA9F5"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M30,30 L78,30 M30,30 L30,78 L66,78 M78,42 L78,78 M42,42 L66,42 L66,66 M42,42 L42,66 L54,66 M54,54 L54,66" />
+    <!-- player -->
+    <path
+        android:fillColor="#FFFF9F1C"
+        android:pathData="M36,36 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <!-- goal -->
+    <path
+        android:fillColor="#FFFFD23F"
+        android:pathData="M72,66 L73.8,70.2 L78,70.5 L74.8,73.3 L75.8,77.5 L72,75.2 L68.2,77.5 L69.2,73.3 L66,70.5 L70.2,70.2 Z" />
+</vector>
