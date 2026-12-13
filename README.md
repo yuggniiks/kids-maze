@@ -42,9 +42,23 @@ Every maze is randomly generated and always solvable, so there's a new puzzle ev
   The **Music** button (menu and in-game) cycles Music 1 → 2 → 3 → OFF. **Sound** turns the effects on and off.
 - **Celebration** with confetti and a victory jingle when the star is reached, plus a star counter per level on the menu.
 
-![Playing Level 2](docs/screenshots/game-hint.png)
+![Level 2 with the trail turned on](docs/screenshots/game-trail.png)
 
 ![Arrow button controls](docs/screenshots/game-arrows.png)
+
+## See it in action
+
+Swiping through Level 1 to the star, with the confetti at the end:
+
+![Swiping through Level 1](docs/gifs/swipe.gif)
+
+Using the big arrow buttons on Level 3:
+
+![Arrow buttons on Level 3](docs/gifs/arrows.gif)
+
+Turning the trail on halfway through a Level 2 maze:
+
+![Turning the trail on](docs/gifs/trail.gif)
 
 ## How it works
 
