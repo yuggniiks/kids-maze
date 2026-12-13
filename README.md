@@ -1,5 +1,18 @@
 # Maze Quest
 
+## How to install it on your Android phone or tablet
+
+Maze Quest isn't on the Play Store, so you install it straight from this page. It only takes a minute, and you don't need a computer.
+
+1. **Download it.** On the phone or tablet, open the [latest release](https://github.com/yuggniiks/kids-maze/releases/latest) and tap **KidsMaze.apk** under *Assets*. If Chrome warns *"File might be harmful"*, tap **Download anyway**.
+2. **Open it.** Tap **Open** when the download finishes (or find **KidsMaze.apk** in the **Files** app under **Downloads**).
+3. **Allow it.** The first time, Android asks to allow apps from "unknown sources". Tap **Settings**, turn on **Allow from this source**, and go back. (No developer mode needed.)
+4. **Install.** Tap **Install**. If Google Play Protect warns about the app, tap **More details**, then **Install anyway**.
+
+That's it: **Maze Quest** is now in your apps. To update, just repeat these steps; your stars are kept.
+
+---
+
 A maze game for kids aged 4 to 10, made for the Google Pixel Tablet (landscape).
 Every maze is randomly generated and always solvable, so there's a new puzzle every time.
 
@@ -34,28 +47,15 @@ Every maze is randomly generated and always solvable, so there's a new puzzle ev
 
 ![Arrow button controls](docs/screenshots/game-arrows.png)
 
-## Installing on the tablet
+## Installing with a computer (adb)
 
-The app isn't on the Play Store. Each push to `main` builds a signed APK with GitHub Actions and publishes it under [Releases](../../releases/latest) as `KidsMaze.apk`.
-
-**With a USB cable and adb** (USB debugging on):
+With USB debugging on, download `KidsMaze.apk` from [Releases](../../releases/latest) and run:
 
 ```sh
 adb install -r KidsMaze.apk
 ```
 
-**Without adb:** connect the tablet, choose *File transfer*, copy `KidsMaze.apk` into the tablet's `Download` folder, then open it from the **Files** app and allow installs from Files the first time.
-
-New builds install over the old one and keep the star counts, because every build is signed with the same key (`keystore/`).
-
-## Building it yourself
-
-Requires JDK 17 and the Android SDK (compile SDK 35).
-
-```sh
-./gradlew assembleRelease
-# output: app/build/outputs/apk/release/app-release.apk
-```
+Every build is signed with the same key (`keystore/`), so new versions install over old ones.
 
 ## How it works
 
