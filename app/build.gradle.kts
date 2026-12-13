@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "com.yug.kidsmaze"
-        minSdk = 30
+        minSdk = 26
         targetSdk = 35
         versionCode = buildNumber
         versionName = "1.0.$buildNumber"

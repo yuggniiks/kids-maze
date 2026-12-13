@@ -67,4 +67,4 @@ Turning the trail on halfway through a Level 2 maze:
 - `MenuView.kt`: level picker and settings.
 - `SoundFx.kt` / `Chiptune.kt`: square, triangle and noise waves rendered to PCM at start-up for the sound effects and the looping music.
 
-Plain Android views, Kotlin, no third-party libraries. Minimum Android 11.
+Plain Android views, Kotlin, no third-party libraries. Minimum Android 8.
