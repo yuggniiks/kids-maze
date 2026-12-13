@@ -46,16 +46,6 @@ Every maze is randomly generated and always solvable, so there's a new puzzle ev
 
 ![Arrow button controls](docs/screenshots/game-arrows.png)
 
-## Installing with a computer (adb)
-
-With USB debugging on, download `KidsMaze.apk` from [Releases](../../releases/latest) and run:
-
-```sh
-adb install -r KidsMaze.apk
-```
-
-Every build is signed with the same key (`keystore/`), so new versions install over old ones.
-
 ## How it works
 
 - `Maze.kt`: maze generation with a randomised depth-first search (a "perfect" maze: exactly one route between any two cells) and a breadth-first solver.
