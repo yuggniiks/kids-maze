@@ -18,6 +18,11 @@ class Prefs(context: Context) {
         get() = sp.getInt("music_track", if (sp.getBoolean("music", true)) 1 else 0)
         set(v) = sp.edit().putInt("music_track", v).apply()
 
+    /** Show the dotted trail of where the player has been. Off by default (harder). */
+    var trail: Boolean
+        get() = sp.getBoolean("trail", false)
+        set(v) = sp.edit().putBoolean("trail", v).apply()
+
     fun solved(level: Level): Int = sp.getInt("solved_${level.name}", 0)
 
     fun addSolved(level: Level) {

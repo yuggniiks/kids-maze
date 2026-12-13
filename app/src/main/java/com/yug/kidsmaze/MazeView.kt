@@ -38,8 +38,6 @@ class MazeView(
     private var drawY = 0f
     private var won = false
     private var wonAt = 0L
-    private var hintPath: List<Int> = emptyList()
-    private var hintUntil = 0L
     private var lastFrame = 0L
     private var lastStepSound = 0L
 
@@ -52,7 +50,7 @@ class MazeView(
     private var my = 0f
     private val menuBtn = RectF()
     private val newBtn = RectF()
-    private val hintBtn = RectF()
+    private val trailBtn = RectF()
     private val soundBtn = RectF()
     private val musicBtn = RectF()
     private val arrowRects = EnumMap<Dir, RectF>(Dir::class.java)
@@ -69,7 +67,6 @@ class MazeView(
         strokeCap = Paint.Cap.ROUND
     }
     private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x55FFFFFF }
-    private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFD23F.toInt() }
     private val goalPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFD23F.toInt() }
     private val playerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFF9F1C.toInt() }
     private val eyeWhite = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
@@ -136,8 +133,8 @@ class MazeView(
         val bh = top * 0.72f
         val by = (top - bh) / 2 + h * 0.01f
         menuBtn.set(pad, by, pad + bh * 2.8f, by + bh)
-        hintBtn.set(w - pad - bh * 2.6f, by, w - pad, by + bh)
-        newBtn.set(hintBtn.left - pad * 0.6f - bh * 3.8f, by, hintBtn.left - pad * 0.6f, by + bh)
+        trailBtn.set(w - pad - bh * 2.6f, by, w - pad, by + bh)
+        newBtn.set(trailBtn.left - pad * 0.6f - bh * 3.8f, by, trailBtn.left - pad * 0.6f, by + bh)
         musicBtn.set(newBtn.left - pad * 1.2f - bh * 2.8f, by, newBtn.left - pad * 1.2f, by + bh)
         soundBtn.set(musicBtn.left - pad * 0.6f - bh * 2.8f, by, musicBtn.left - pad * 0.6f, by + bh)
 
@@ -175,7 +172,6 @@ class MazeView(
         visited[0] = true
         won = false
         confetti.clear()
-        hintUntil = 0L
         layoutAll()
         sfx.play("start")
     }
@@ -224,13 +220,6 @@ class MazeView(
         }
     }
 
-    private fun showHint() {
-        if (won) return
-        hintPath = maze.solve(pc, pr, goalC, goalR)
-        hintUntil = SystemClock.uptimeMillis() + 3500
-        sfx.play("hint")
-    }
-
     // ------------------------------------------------------------------ drawing
 
     private fun cx(c: Float) = mx + (c + 0.5f) * cell
@@ -252,21 +241,10 @@ class MazeView(
             edge * 2, edge * 2, floorPaint,
         )
 
-        // trail of visited cells
+        // trail of visited cells (optional; off makes it harder)
         val dot = cell * 0.12f
-        for (r in 0 until maze.rows) for (c in 0 until maze.cols) {
+        if (prefs.trail) for (r in 0 until maze.rows) for (c in 0 until maze.cols) {
             if (visited[maze.index(c, r)]) canvas.drawCircle(cx(c.toFloat()), cy(r.toFloat()), dot, trailPaint)
-        }
-
-        // hint path
-        if (now < hintUntil && hintPath.isNotEmpty()) {
-            val fade = ((hintUntil - now) / 600f).coerceAtMost(1f)
-            hintPaint.alpha = (255 * fade).toInt()
-            val shown = min(hintPath.size, ((3500 - (hintUntil - now)) / 25L).toInt() + 1)
-            for (i in 0 until shown) {
-                val idx = hintPath[i]
-                canvas.drawCircle(cx((idx % maze.cols).toFloat()), cy((idx / maze.cols).toFloat()), cell * 0.16f, hintPaint)
-            }
         }
 
         // goal
@@ -294,7 +272,7 @@ class MazeView(
         // top bar
         Draw.button(canvas, menuBtn, 0xFF3A3F6B.toInt(), "< Menu")
         Draw.button(canvas, newBtn, level.color, "New Maze")
-        Draw.button(canvas, hintBtn, 0xFFFFD23F.toInt(), "Hint", 0xFF1B1F3B.toInt())
+        Draw.button(canvas, trailBtn, if (prefs.trail) 0xFFFFD23F.toInt() else 0xFF3A3F6B.toInt(), if (prefs.trail) "Trail ON" else "Trail OFF", if (prefs.trail) 0xFF1B1F3B.toInt() else 0xFFFFFFFF.toInt())
         val on = 0xFF2ECC71.toInt()
         val off = 0xFF3A3F6B.toInt()
         Draw.button(canvas, soundBtn, if (prefs.sound) on else off, if (prefs.sound) "Sound ON" else "Sound OFF")
@@ -387,7 +365,10 @@ class MazeView(
                 when {
                     menuBtn.contains(x, y) -> { sfx.play("click"); onMenu() }
                     newBtn.contains(x, y) -> { sfx.play("click"); newMaze() }
-                    hintBtn.contains(x, y) -> showHint()
+                    trailBtn.contains(x, y) -> {
+                        prefs.trail = !prefs.trail
+                        sfx.play("click")
+                    }
                     soundBtn.contains(x, y) -> {
                         prefs.sound = !prefs.sound
                         sfx.enabled = prefs.sound
