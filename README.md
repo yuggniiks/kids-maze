@@ -1,5 +1,25 @@
 # Maze Quest
 
+## How to install it on your Android phone or tablet
+
+You don't need a computer for this. Do it all on the phone or tablet.
+
+1. **Download the app.** On the phone or tablet, open this link in Chrome:
+   **[Download KidsMaze.apk](https://github.com/yuggniiks/kids-maze/releases/latest/download/KidsMaze.apk)**
+   (or go to the [latest release page](https://github.com/yuggniiks/kids-maze/releases/latest) and tap **KidsMaze.apk** under *Assets*).
+2. **Keep the file.** Chrome may say *"File might be harmful"*. Tap **Download anyway**. This appears for any app that doesn't come from the Play Store.
+3. **Open it.** When the download finishes, tap **Open** at the bottom of the screen. If you missed it, open the **Files** app, go to **Downloads**, and tap **KidsMaze.apk**.
+4. **Allow installing.** The first time, Android says something like *"For your security, your phone is not allowed to install unknown apps from this source."* Tap **Settings**, turn on **Allow from this source**, then tap the back arrow.
+5. **Install.** Tap **Install**.
+6. **If Google Play Protect pops up** and says *"Unsafe app blocked"* or *"App not recognised"*, tap **More details**, then **Install anyway**. (If it asks to scan the app, you can tap **Don't send** or **Scan app**; either is fine.)
+7. **Play.** Tap **Open**, or find **Maze Quest** on your home screen or in your app list.
+
+**Updating later:** repeat the same steps with the newest download. It installs over the old version and keeps your stars.
+
+**Optional:** once it's installed, you can turn *Allow from this source* back off for Chrome (Settings → Apps → Chrome → *Install unknown apps*).
+
+---
+
 A maze game for kids aged 4 to 10, made for the Google Pixel Tablet (landscape).
 Every maze is randomly generated and always solvable, so there's a new puzzle every time.
 
