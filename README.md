@@ -33,7 +33,7 @@ Every maze is randomly generated and always solvable, so there's a new puzzle ev
 - **Two ways to move** (pick on the main menu):
   - **Swipe**: one swipe anywhere on the screen moves one step in that direction.
   - **Arrow buttons**: big on-screen up / down / left / right buttons. Hold one to keep moving.
-- **Hint button** shows the way to the star for a few seconds.
+- **Trail button** (top right in the game) turns the dotted trail of where you've been ON or OFF. It starts OFF, which makes mazes harder; turn it ON to help younger players. The choice is remembered.
 - **Retro 8-bit sound effects and background music**, all synthesised in the app (no audio files). Three songs to pick from:
   1. *Sunny Maze*, an original tune
   2. *Korobeiniki*, the Russian folk song
@@ -41,9 +41,8 @@ Every maze is randomly generated and always solvable, so there's a new puzzle ev
 
   The **Music** button (menu and in-game) cycles Music 1 → 2 → 3 → OFF. **Sound** turns the effects on and off.
 - **Celebration** with confetti and a victory jingle when the star is reached, plus a star counter per level on the menu.
-- A trail of dots shows where you've already been.
 
-![Playing with a hint](docs/screenshots/game-hint.png)
+![Playing Level 2](docs/screenshots/game-hint.png)
 
 ![Arrow button controls](docs/screenshots/game-arrows.png)
 
@@ -59,8 +58,8 @@ Every build is signed with the same key (`keystore/`), so new versions install o
 
 ## How it works
 
-- `Maze.kt`: maze generation with a randomised depth-first search (a "perfect" maze: exactly one route between any two cells) and a breadth-first solver for hints.
-- `MazeView.kt`: the game screen, drawn on a Canvas, with swipe and arrow input, the hint, and the win celebration.
+- `Maze.kt`: maze generation with a randomised depth-first search (a "perfect" maze: exactly one route between any two cells) and a breadth-first solver.
+- `MazeView.kt`: the game screen, drawn on a Canvas, with swipe and arrow input, the trail toggle, sound and music buttons, and the win celebration.
 - `MenuView.kt`: level picker and settings.
 - `SoundFx.kt` / `Chiptune.kt`: square, triangle and noise waves rendered to PCM at start-up for the sound effects and the looping music.
 
